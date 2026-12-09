@@ -46,6 +46,16 @@ iverilog -g2012 -Wall -o sim_mbist.vvp rtl/sram_mbist_top.v tb/sram_mbist_tb.sv 
 ## 10. Actual Results
 - **Verilator Lint:** 0 warnings/errors.
 - **Simulation:** `ALL SRAM + MARCH C- MBIST TESTS PASSED`.
+  
+## Simulation Waveforms
+
+![SRAM Controller and March C- MBIST Fault Detection Waveform](docs/waveforms/sram_mbist_march_test.png)
+
+*Captured from genuine Icarus Verilog simulation (`sram_mbist_tb.vcd`, `2165.0–2425.0 ns` window):*
+- **Fault Injection Active:** `fault_en = 1`, `fault_type = 0x0` (Stuck-At-0) injected at `fault_addr = 0x7`.
+- **March C- Detection (`2345–2355 ns`):** `bist_fail` asserts high and `fail_addr[3:0]` latches `0x7`, followed by `bist_done = 1` confirming accurate fault localization.
+- **Next Test Sequence (`2380 ns`):** Testbench transitions to `fault_type = 0x1` (Stuck-At-1) at `fault_addr = 0xB` and pulses `bist_start = 1`.
+
 
 ## 11. Known Limitations
 - **Fault Models Simulated:** `SA0`, `SA1`, and `0→1` Transition Faults only. Coupling faults (`CF`), neighborhood pattern-sensitive faults (`NPSF`), and physical silicon defect coverage are **not** simulated or claimed.
